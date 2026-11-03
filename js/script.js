@@ -1,5 +1,6 @@
 const NASA_API_KEY = 'p5MPb4MiSI82jMQtdqC81tZupH0WDoj6Bfn84Nv5';
-const APOD_URL = 'https://api.nasa.gov/planetary/apod';
+const APOD_URL = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
+
 
 const startInput = document.getElementById('startDate');
 const endInput = document.getElementById('endDate');
@@ -72,9 +73,10 @@ function renderGallery(items) {
         : item.explanation;
 
       if (item.media_type === 'image') {
+        const imageUrl = item.hdurl || '';
         return `
-          <article class="gallery-item" data-title="${escapeHtml(item.title)}" data-date="${item.date}" data-explanation="${escapeHtml(item.explanation)}" data-image="${item.url}" data-type="image">
-            <img src="${item.url}" alt="${item.title}" />
+          <article class="gallery-item" data-title="${escapeHtml(item.title)}" data-date="${item.date}" data-explanation="${escapeHtml(item.explanation)}" data-image="${escapeHtml(imageUrl)}" data-type="image">
+            <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" />
             <div class="gallery-item-content">
               <h2>${item.title}</h2>
               <p class="date-label">${item.date}</p>
@@ -145,7 +147,7 @@ async function getSpaceImages(startDate, endDate) {
 
   showLoading();
 
-  const url = `${APOD_URL}?api_key=${NASA_API_KEY}&start_date=${startDate}&end_date=${endDate}`;
+  const url = `${APOD_URL}?start_date=${startDate}&end_date=${endDate}`;
 
   try {
     const response = await fetch(url);
