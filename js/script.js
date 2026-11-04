@@ -1,6 +1,4 @@
-const NASA_API_KEY = 'p5MPb4MiSI82jMQtdqC81tZupH0WDoj6Bfn84Nv5';
 const APOD_URL = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
-
 
 const startInput = document.getElementById('startDate');
 const endInput = document.getElementById('endDate');
@@ -73,14 +71,13 @@ function renderGallery(items) {
         : item.explanation;
 
       if (item.media_type === 'image') {
-        const imageUrl = item.hdurl || '';
         return `
-          <article class="gallery-item" data-title="${escapeHtml(item.title)}" data-date="${item.date}" data-explanation="${escapeHtml(item.explanation)}" data-image="${escapeHtml(imageUrl)}" data-type="image">
-            <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" />
+          <article class="gallery-item" data-title="${escapeHtml(item.title)}" data-date="${item.date}" data-explanation="${escapeHtml(item.explanation)}" data-image="${escapeHtml(item.url)}" data-type="image">
+            <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" />
             <div class="gallery-item-content">
-              <h2>${item.title}</h2>
+              <h2>${escapeHtml(item.title)}</h2>
               <p class="date-label">${item.date}</p>
-              <p>${safeExplanation}</p>
+              <p>${escapeHtml(safeExplanation)}</p>
             </div>
           </article>
         `;
@@ -94,12 +91,12 @@ function renderGallery(items) {
           <div class="video-card">
             <div class="video-icon">🎥</div>
             <p class="video-label">Video Entry</p>
-            <p>${item.title}</p>
+            <p>${escapeHtml(item.title)}</p>
           </div>
           <div class="gallery-item-content">
-            <h2>${item.title}</h2>
+            <h2>${escapeHtml(item.title)}</h2>
             <p class="date-label">${item.date}</p>
-            <p>${safeExplanation}</p>
+            <p>${escapeHtml(safeExplanation)}</p>
             <p class="video-link-text">Click to watch or open in a new tab.</p>
           </div>
         </article>
@@ -131,6 +128,23 @@ function renderGallery(items) {
   });
 }
 
+// Adapt APOD Basic to the fields used by the existing gallery.
+function normalizeApod(item) {
+  const parser = new DOMParser();
+  const explanation = parser.parseFromString(item.explanation || '', 'text/html');
+  const media = parser.parseFromString(item.basic_html || '', 'text/html');
+  const isImage = item.media_type === 'image';
+  const video = media.querySelector('iframe[src], video[src], video source[src], embed[src]');
+  return {
+    ...item,
+    explanation: explanation.body.textContent.trim(),
+    media_type: isImage ? 'image' : 'video',
+    url: isImage
+      ? (item.hdurl || media.querySelector('img[src]')?.getAttribute('src') || '')
+      : (video?.getAttribute('src') || item.permalink || item.url || ''),
+  };
+}
+
 function showLoading() {
   gallery.innerHTML = `
     <div class="placeholder">
@@ -147,16 +161,26 @@ async function getSpaceImages(startDate, endDate) {
 
   showLoading();
 
-  const url = `${APOD_URL}?start_date=${startDate}&end_date=${endDate}`;
+  const params = new URLSearchParams({
+    date_from: startDate.slice(2).replace(/-/g, ''),
+    date_to: endDate.slice(2).replace(/-/g, ''),
+    per_page: '25',
+  });
 
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`NASA API error: ${response.status}`);
+    const data = [];
+    let totalPages = 1;
+    for (let page = 1; page <= totalPages; page++) {
+      params.set('page', String(page));
+      const response = await fetch(`${APOD_URL}?${params}`);
+      if (!response.ok) {
+        throw new Error(`NASA API error: ${response.status}`);
+      }
+      data.push(...await response.json());
+      totalPages = Number(response.headers.get('X-WP-TotalPages') || 1);
     }
-
-    const data = await response.json();
-    const items = Array.isArray(data) ? data.reverse() : [data];
+    const items = data.map(normalizeApod)
+      .sort((a, b) => b.date.localeCompare(a.date));
     renderGallery(items);
   } catch (error) {
     gallery.innerHTML = `
@@ -169,7 +193,7 @@ async function getSpaceImages(startDate, endDate) {
   }
 }
 
-function openModal({ image, title, date, explanation, type }) {
+function openModal({ image, video, title, date, explanation, type }) {
   modalTitle.textContent = title;
   modalDate.textContent = date;
   modalDescription.textContent = explanation;
@@ -178,8 +202,8 @@ function openModal({ image, title, date, explanation, type }) {
     modalImage.classList.add('hidden');
     modalVideo.classList.remove('hidden');
     modalLink.classList.remove('hidden');
-    modalVideo.src = getEmbedUrl(image);
-    modalLink.href = image;
+    modalVideo.src = getEmbedUrl(video);
+    modalLink.href = video;
     modalLink.textContent = 'Open video in a new tab';
   } else {
     modalVideo.classList.add('hidden');
