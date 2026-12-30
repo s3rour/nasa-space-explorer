@@ -1,11 +1,67 @@
-# Project 7: NASA API - Space Explorer App
-NASA releases a new "Astronomy Picture of the Day" (APOD) every day—spotlighting breathtaking images of galaxies, stars, planets, and more.
+# NASA Space Explorer
 
-Your task is to build an interactive web app that fetches and displays these photos using [NASA's API](https://api.nasa.gov/). Users will pick a date range and instantly view stunning photos from across the cosmos, along with titles and descriptions.
+NASA Space Explorer is an interactive web application that retrieves and displays space-related data using NASA's API. The project combines web development, API integration, and data presentation to provide an accessible way to explore space-related content.
 
-You'll get to use your skills to build something that's actually connected to real-world data from one of the most iconic organizations in the world.
+## Features
 
-## Starter Files
-- The provided files include a NASA logo, date inputs, a button, a placeholder for your gallery, and basic layout and styling to help you get started.
-- It also includes built-in logic (in `dateRange.js`) to handle the valid APOD date range—from June 16, 1995 to today. No need to modify it.
-- All your custom JavaScript should go in `script.js`. That's where you'll write the code that fetches data and displays your gallery.
+- Integration with NASA's API
+- Dynamic display of space-related content
+- Interactive user interface
+- Web-based data retrieval and presentation
+
+## Technologies Used
+
+- HTML5 — Website structure
+- CSS3 — Styling and layout
+- JavaScript — Application logic and interactivity
+- NASA API — External data retrieval
+- Git & GitHub — Version control
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/s3rour/nasa-space-explorer.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd nasa-space-explorer
+```
+
+### 3. Run the application
+
+Open `index.html` in your browser or launch the project using the Live Server extension in Visual Studio Code.
+
+If required, obtain a NASA API key from https://api.nasa.gov/ and configure it according to the project's JavaScript implementation.
+
+## Learning Outcomes
+
+Through this project, I developed experience in:
+
+- Working with external REST APIs
+- Retrieving and processing JSON data
+- JavaScript programming
+- Dynamic web content
+- Frontend development
+- Debugging and version control
+
+## Project Background
+
+Originally developed as an educational project through the Global Career Accelerator, this application is part of my software engineering portfolio and reflects my interest in aerospace and technology.
+
+## Author
+
+**Christopher Serour**
+
+Computer Science student at the University of South Florida with an interest in aerospace and software engineering.
+
+- [GitHub](https://github.com/s3rour)
+- [LinkedIn](https://www.linkedin.com/in/christopher-serour-9332a8346)
+
+## Acknowledgments
+
+- NASA Open APIs for providing access to space-related data.
+- Global Career Accelerator for the original educational project.
